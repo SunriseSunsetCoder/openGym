@@ -95,7 +95,9 @@ describe('Home body measurements card', () => {
   })
 
   it('sits after the weight card, also in an order stored before it existed', () => {
-    const ids = s => orderedCards(s, 'home').map(c => c.id)
+    // Fork: the Today plan, Protein and Weight trend cards are left out of this upstream check.
+    const FORK = new Set(['todayplan', 'fuel', 'plateau'])
+    const ids = s => orderedCards(s, 'home').map(c => c.id).filter(id => !FORK.has(id))
     expect(ids(clone(DEF)).indexOf('measurements')).toBe(ids(clone(DEF)).indexOf('bodyweight') + 1)
     const old = { layout: { home: { order: ['streak', 'bodyweight', 'recap', 'recovery', 'deload', 'challenges', 'checkin'] } } }
     expect(ids(old).slice(0, 3)).toEqual(['streak', 'bodyweight', 'measurements'])
