@@ -1,0 +1,31 @@
+/* Fork additions: Today plan, Protein and Weight trend cards, and the brain settings. */
+.fork-reasons { margin: 8px 0 0; padding-left: 18px; color: var(--text-2, inherit); font-size: 14px; line-height: 1.45; }
+.fork-reasons li + li { margin-top: 2px; }
+.fork-tally { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fork-tally span, .fork-ready span { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--fill, rgba(127,127,127,.14)); }
+.fork-ready { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fork-ready-green span { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.fork-ready-amber span { background: color-mix(in srgb, var(--orange) 20%, transparent); }
+.fork-ready-red span { background: color-mix(in srgb, var(--red) 20%, transparent); }
+.fork-actions { display: flex; gap: 8px; margin-top: 12px; }
+.fork-actions .btn { flex: 1; }
+.fork-swim { margin-top: 10px; border-top: 1px solid var(--line, rgba(127,127,127,.2)); }
+.fork-swim-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line, rgba(127,127,127,.2)); }
+.fork-settings { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.fork-group { grid-column: 1 / -1; font-weight: 600; font-size: 13px; margin-top: 8px; opacity: .8; }
+.fork-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.fork-field i { opacity: .6; font-style: normal; }
+.fork-field input, .fork-field select, .fork-drills, .fork-newmeal input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, rgba(127,127,127,.3)); background: var(--bg, transparent); color: inherit; min-width: 0; }
+.fork-wide, .fork-drills, .fork-note { grid-column: 1 / -1; }
+.fork-note { font-size: 12px; opacity: .7; margin: 2px 0; }
+.fork-link { background: none; border: 0; color: var(--accent, var(--blue)); padding: 8px 0 0; font: inherit; font-size: 14px; cursor: pointer; }
+.fork-bar { height: 8px; border-radius: 4px; background: var(--fill, rgba(127,127,127,.14)); margin-top: 10px; overflow: hidden; }
+.fork-bar div { height: 100%; background: var(--orange); transition: width .2s; }
+.fork-bar div.ok { background: var(--green); }
+.fork-meals { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.fork-meal { display: flex; gap: 6px; align-items: stretch; }
+.fork-meal-add { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.fork-meal-add span { opacity: .7; font-size: 13px; white-space: nowrap; }
+.fork-meal-n, .fork-meal-del { min-width: 44px; border-radius: 12px; border: 0; background: var(--fill, rgba(127,127,127,.14)); color: inherit; font: inherit; cursor: pointer; }
+.fork-newmeal { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+.fork-newmeal .btn { grid-column: 1 / -1; }

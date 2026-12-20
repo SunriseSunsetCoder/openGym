@@ -42,6 +42,9 @@ import { ChallengesCard } from '../components/Challenges.jsx'
 import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
 import { isOn } from '../lib/modules.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
+import TodayPlanCard from '../components/TodayPlanCard.jsx'
+import FuelCard from '../components/FuelCard.jsx'
+import PlateauCard from '../components/PlateauCard.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -283,6 +286,12 @@ export default function Home() {
     {/* The cards below the plan are yours to arrange: Customize at the end of the page
         (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
     <Arranged page="home" S={S} items={[
+      // Fork: what to do today from the week's quotas, readiness and travel (lib/today-plan.js).
+      { id: 'todayplan', node: <TodayPlanCard S={S} /> },
+      // Fork: protein against the floor, saved meals in one tap (lib/meals.js).
+      { id: 'fuel', node: <FuelCard S={S} /> },
+      // Fork: is the weight trend moving the way the phase wants (lib/plateau.js).
+      { id: 'plateau', node: on('body') && <PlateauCard S={S} /> },
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
       { id: 'recap', node: <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).

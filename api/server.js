@@ -45,6 +45,7 @@ import { ipv6Groups, guardedLookup, pushEndpointError, MAX_PUSH_ENDPOINT, outbou
 import { createIntegrations } from './integrations/index.js';
 import { integrationRoutes } from './integrations/routes.js';
 import { buildIcs } from './integrations/calendar.js';
+import { icsUrlOf, fetchIcs, travelDaysOf } from './travel-calendar.js';
 import { deriveKey, seal as sealText, open as openSealed } from './integrations/crypto.js';
 import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from './nudge.js';
 import { wrappedPushYear, wrappedSummary, wrappedPushOwed, wrappedPush } from './wrapped.js';
@@ -2462,6 +2463,8 @@ function readForm(req) {
 const redirectTo = (res, location) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' }); res.end(); };
 const oauthJson = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', Pragma: 'no-cache' }); res.end(JSON.stringify(body)); };
 const userById = uid => db.users.find(u => u.id === uid) || null;
+// Fork: the last calendar read per profile (GET /api/brain/travel).
+const travelCache = new Map();
 // A client metadata document (CIMD) comes from the public internet only: the integrations' outbound
 // rule, so a client_id pointing into the server's own network is never fetched.
 const CIMD_LOOKUP = outboundLookup();
@@ -3191,6 +3194,28 @@ const routes = {
   // Cheap means the stat cache the reminder tick already uses: parsing a megabytes-long document
   // to read one number off it cost 31 ms per poll on a 2.4 MB state, all of it on the event loop.
   // Every write goes through atomicWrite's rename, so the cache can never hand out a stale rev.
+  // Fork: the travel days on the calendar whose private ICS address the profile saved
+  // (S.brain.icsUrl, lib/brain.js), from 7 days back to 60 days ahead. Read here because a browser
+  // cannot fetch another site's calendar; cached per profile for 30 minutes.
+  'GET /api/brain/travel': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const state = readStateCached(user.id);
+    const url = icsUrlOf(state?.brain?.icsUrl);
+    if (!url) return json(res, 200, { days: [], configured: false });
+    const now = Date.now();
+    const hit = travelCache.get(user.id);
+    if (hit && hit.url === url.href && now - hit.at < 30 * 60000) return json(res, 200, { days: hit.days, configured: true, cached: true });
+    const day = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    try {
+      const text = await fetchIcs(url);
+      const days = travelDaysOf(text, day(now - 7 * 86400000), day(now + 60 * 86400000));
+      travelCache.set(user.id, { url: url.href, at: now, days });
+      json(res, 200, { days, configured: true });
+    } catch (e) {
+      json(res, 502, { error: 'calendar unreachable', code: 'calendar-unreachable', detail: String(e?.message || e).slice(0, 80) });
+    }
+  },
   'GET /api/data/rev': async (req, res) => {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });

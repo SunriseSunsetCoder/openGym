@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES, arrange, cardState, groupHidden, isCustom, layoutOf, moveCard, orderedCards, placeCard, resetLayout, setCardState, dismissedNote, statsSectionOrder, sortSections, placeSection, moveSection } from './page-layout.js'
 import { mergeStates, stampEdits } from './sync-merge.ts'
+const FORK_IDS = new Set(['todayplan', 'fuel', 'plateau'])
 
 const ids = page => PAGES[page].map(c => c.id)
 
@@ -32,7 +33,7 @@ describe('page layout (Home and Stats, #1119)', () => {
     const s = {}
     expect(moveCard(s, 'home', 'streak', -1)).toBe(true)
     expect(arrange(s, 'home', ids('home')).slice(-2)).toEqual(['streak', 'measurements'])
-    expect(moveCard(s, 'home', 'recap', -1)).toBe(false)
+    expect(moveCard(s, 'home', 'todayplan', -1)).toBe(false)
   })
 
   it('on Stats a card stays inside its own part', () => {
@@ -49,9 +50,11 @@ describe('page layout (Home and Stats, #1119)', () => {
 
   it('a card that is new in a later version keeps its built-in place in a stored order', () => {
     const s = { layout: { home: { order: ['streak', 'recap', 'deload'] } } }
-    const got = orderedCards(s, 'home').map(c => c.id)
+    const all = orderedCards(s, 'home').map(c => c.id)
+    expect(all).toHaveLength(ids('home').length)
+    // Fork: the Today plan, Protein and Weight trend cards are left out of the upstream assertions.
+    const got = all.filter(id => !FORK_IDS.has(id))
     expect(got.slice(0, 2)).toEqual(['streak', 'recap'])
-    expect(got).toHaveLength(ids('home').length)
     expect(got.indexOf('recovery')).toBe(got.indexOf('recap') + 1)
   })
 
@@ -88,9 +91,9 @@ describe('placeCard (a drag in the Customize sheet)', () => {
   it('puts a card after the one it was dropped on going down, before it going up', () => {
     const s = {}
     expect(placeCard(s, 'home', 'recap', 'challenges')).toBe(true)
-    expect(orderedCards(s, 'home').map(c => c.id).slice(0, 4)).toEqual(['recovery', 'deload', 'challenges', 'recap'])
+    expect(orderedCards(s, 'home').map(c => c.id).filter(id => !FORK_IDS.has(id)).slice(0, 4)).toEqual(['recovery', 'deload', 'challenges', 'recap'])
     expect(placeCard(s, 'home', 'streak', 'recovery')).toBe(true)
-    expect(orderedCards(s, 'home').map(c => c.id)[0]).toBe('streak')
+    expect(orderedCards(s, 'home').map(c => c.id).filter(id => !FORK_IDS.has(id))[0]).toBe('streak')
     expect(placeCard(s, 'home', 'streak', 'streak')).toBe(false)
     expect(placeCard(s, 'home', 'nope', 'streak')).toBe(false)
   })

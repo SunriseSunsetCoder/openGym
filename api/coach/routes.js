@@ -32,6 +32,10 @@ const HTTP_FOR = { off: 503, busy: 409, cap: 429, consent: 403, shared: 409, unp
 
 // The one Sign in with ChatGPT in flight (admin only, ten-minute window: chatgpt-plan.js).
 let chatgptPending = null;
+/** Whether the Coach is switched off for this profile (env COACH_DISABLED_UIDS). */
+export function coachBlocked(uid, raw = process.env.COACH_DISABLED_UIDS || '') {
+  return !!uid && raw.split(',').map(x => x.trim()).filter(Boolean).includes(uid);
+}
 export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
   /** Every user route starts the same way: signed in, feature on, feature reachable. The class
    *  goes beside the words, as enqueue's refusal sends it: the app shows its own translated line
@@ -40,6 +44,9 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     const user = readSession(req);
     if (!user) { json(res, 401, { error: 'not signed in' }); return null; }
     if (!cfgStore.isEnabled() || !cfgStore.isConnected()) { json(res, 503, { error: USER_ERROR.off, code: 'off' }); return null; }
+    // Fork: the Coach switched off for named profiles (COACH_DISABLED_UIDS, comma-separated ids),
+    // so an admin can keep it on for some people on the instance and off for others.
+    if (coachBlocked(user.id)) { json(res, 503, { error: USER_ERROR.off, code: 'off' }); return null; }
     return user;
   };
   const failEnqueue = (res, e) => {
