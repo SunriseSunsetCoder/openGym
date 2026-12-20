@@ -6,7 +6,7 @@ import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.ts'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { uid, exerciseNameText } from '../lib/format.ts'
-import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.ts'
 import { Thumb } from '../components/Media.jsx'
@@ -33,6 +33,7 @@ import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.ts'
 import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
 import { HOLD_MS, SLOP, FLIP_MS, SLIDE_MS, EASE } from '../lib/use-list-reorder.js'
 import { vibrate } from '../lib/sound.js'
+import { isBlocked } from '../lib/blocked.js'
 import { scrollHostFor, autoScrollStep } from '../lib/drag-scroll.js'
 
 // The same hold and slop as every other list (lib/use-list-reorder.js): one feel app-wide.
@@ -523,6 +524,8 @@ export default function RoutineEdit() {
   const inSS = new Set(units.filter(grouped).flat())
   const profile = activeProfile(S)
   const missingCount = profile ? r.ex.filter(e => !exAvailable(S, exOr(e.id))).length : 0
+  // Fork: exercises you blocked that an older routine still holds (lib/blocked.js).
+  const blockedCount = r.ex.filter(e => isBlocked(S, e.id)).length
   const swipe = workoutControls(S).swipeSets
 
   return <div className="narrow">
@@ -574,6 +577,9 @@ export default function RoutineEdit() {
         : t(POLICY_DESC[r.prog || profileRule(S)] || POLICY_DESC.linear) + ' ' + t('Applies to every exercise in this routine that does not set its own rule.')}
     </div>
 
+    {blockedCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>
+      <div className="small">{tn('{0} exercise here is one you blocked. Tap it to swap it out.', '{0} exercises here are ones you blocked. Tap each to swap it out.', blockedCount)}</div>
+    </div>}
     {missingCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--orange)' }}>
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
         <Icon name="warning" style={{ color: 'var(--orange)' }} />
@@ -621,6 +627,7 @@ export default function RoutineEdit() {
           <Thumb ex={ex} />
           <button type="button" className="grow item-open tap-main" data-row-open aria-haspopup="dialog" onClick={openEx}><span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span><span className="ss">{exLine(viewTarget(S, e.id, e), exUnitOf(S, e.id), speedUnitOf(S), tmAtFor(S, e, r))}</span>
             {e.note && <span className="small dim" style={{ marginTop: 2 }}>{e.note}</span>}</button>
+          {isBlocked(S, ex.id) && <span className="tag" style={{ color: 'var(--red)', borderColor: 'var(--red)' }} title={t('You blocked this exercise')}><Icon name="machineOff" /></span>}
           {noEquip && <span className="tag" style={{ color: 'var(--orange-ink)', borderColor: 'var(--orange)' }} title={t('Needs {0}, which isn’t in your active profile', t(ex.eq))}><Icon name="warning" /></span>}
           {/* One rail (P4): the superset link beside the two move buttons, each a finger-sized
               target (index.css .re-rail). The first exercise has nothing above to link to, so its

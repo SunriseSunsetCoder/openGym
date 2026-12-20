@@ -28,3 +28,12 @@ test('blocks the Coach for listed profiles only', () => {
   assert.equal(coachBlocked('xyz', 'abc,def'), false);
   assert.equal(coachBlocked('abc', ''), false);
 });
+
+import { blockedIdsOf, librarySlice, swapSlice } from '../coach/core/library.js';
+test('the Coach library leaves out blocked exercises', () => {
+  const S = { blockedEx: { '0043': { on: true, _ts: 1 }, '0025': { _ts: 2 } } };
+  assert.deepEqual([...blockedIdsOf(S)], ['0043']);
+  const ids = librarySlice(S, [], { keep: ['0043'], max: 5000 }).map(e => e.id);
+  assert.equal(ids.includes('0043'), false);
+  assert.equal(swapSlice(S, [], '0025', { keep: ['0043'] }).some(e => e.id === '0043'), false);
+});

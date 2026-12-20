@@ -6,6 +6,7 @@ import { todayPlan, weekTallyOf, swimSession, isLiftWorkout } from './today-plan
 import { mealsOf, withMeal, withMealLogged, dayTotals, proteinAverage } from './meals.js'
 import { weeklyRate, plateauCheck, avgOn } from './plateau.js'
 import { parseIcs, travelDaysOf, eventDays } from './travel-calendar.js'
+import { isBlocked, blockedIds, withBlocked, withoutBlocked } from './blocked.js'
 
 const BENCH = '0025'
 const BIKE = '2138'
@@ -198,5 +199,23 @@ describe('travel calendar', () => {
   })
   it('keeps only travel words', () => {
     expect(travelDaysOf(ics, '2027-01-01', '2027-01-31')).toEqual(['2027-01-11', '2027-01-12', '2027-01-13', '2027-01-20'])
+  })
+})
+
+describe('blocked exercises', () => {
+  it('blocks, lists, filters and unblocks with stamps', () => {
+    const S = { blockedEx: withBlocked({}, '0043', true, 1) }
+    S.blockedEx = withBlocked(S, '0025', true, 2)
+    expect(isBlocked(S, '0043')).toBe(true)
+    expect(blockedIds(S)).toEqual(['0043', '0025'])
+    expect(withoutBlocked(S, [{ id: '0043' }, { id: '0099' }])).toEqual([{ id: '0099' }])
+    S.blockedEx = withBlocked(S, '0043', false, 3)
+    expect(S.blockedEx['0043']).toEqual({ _ts: 3 })
+    expect(isBlocked(S, '0043')).toBe(false)
+    expect(blockedIds(S)).toEqual(['0025'])
+  })
+  it('leaves a list alone with nothing blocked', () => {
+    const list = [{ id: 'a' }]
+    expect(withoutBlocked({}, list)).toBe(list)
   })
 })

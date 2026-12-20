@@ -6,6 +6,9 @@ import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { brainOf, withBrain, PHASES, DEFAULT_DRILLS } from '../lib/brain.js'
 import { maxHrOf, zone2Of } from '../lib/hr-zones.js'
+import { blockedIds, withBlocked } from '../lib/blocked.js'
+import { exerciseOf } from '../lib/exercises.ts'
+import { exerciseNameFor } from '../lib/i18n.js'
 
 const PHASE_LABEL = { cut: () => t('Cut'), maintain: () => t('Maintain'), bulk: () => t('Lean bulk') }
 
@@ -24,6 +27,7 @@ export default function BrainSettings({ S }) {
   const [ics, setIcs] = useState(b.icsUrl)
   const [drills, setDrills] = useState(b.swimDrills.join('\n'))
   const band = zone2Of(b)
+  const blocked = blockedIds(S)
 
   return <div className="fork-settings">
     <div className="fork-group">{t('Weekly targets')}</div>
@@ -55,6 +59,12 @@ export default function BrainSettings({ S }) {
         onChange={e => setIcs(e.target.value)} onBlur={() => save({ icsUrl: ics.trim() })} />
     </label>
     <p className="fork-note">{t('In Google Calendar: Settings, your calendar, Integrate calendar, Secret address in iCal format. Days with a flight, hotel or trip become travel days. Needs a signed-in server.')}</p>
+
+    <div className="fork-group">{t('Blocked exercises')}</div>
+    {blocked.length ? blocked.map(id => <div className="fork-blocked" key={id}>
+      <span>{exerciseOf(id) ? exerciseNameFor(exerciseOf(id)) : id}</span>
+      <button type="button" className="fork-link" onClick={() => useStore.getState().update(s => { s.blockedEx = withBlocked(s, id, false) })}>{t('Unblock')}</button>
+    </div>) : <p className="fork-note">{t('None. To block one, open the exercise and tap the X beside its star.')}</p>}
 
     <div className="fork-group">{t('Swim drills, one per line')}</div>
     <textarea className="fork-drills" rows={5} value={drills} onChange={e => setDrills(e.target.value)}

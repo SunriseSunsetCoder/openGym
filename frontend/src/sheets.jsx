@@ -122,6 +122,7 @@ import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
 import { useSheetKeyboard, useRevealActiveChip, tappable } from './lib/use-sheet-keyboard.js'
 import { useAutoMore } from './lib/use-auto-more.js'
 import { isFav, toggleFav, sortFavouritesFirst, sortYoursFirst } from './lib/favourites.js'
+import { isBlocked, withBlocked, withoutBlocked } from './lib/blocked.js'
 import { buildSessionEntries, buildPlannedEntry, buildSessionEntry, plannedConfigOf, startsFromLast } from './lib/session-start.js'
 import { finishCompare, finishCardio } from './lib/finish-compare.js'
 import { workoutFit, fitFileName } from './lib/fit-export.js'
@@ -1587,6 +1588,19 @@ function FavButton({ id }) {
   </button>
 }
 
+// Fork: block an exercise so it is never offered again (lib/blocked.js); the same button unblocks.
+function BlockButton({ id }) {
+  const blocked = useStore(s => isBlocked(s.S, id))
+  const flip = () => {
+    update(s => { s.blockedEx = withBlocked(s, id, !blocked) })
+    toast(!blocked ? t('Blocked: it will not be offered again') : t('Unblocked'))
+  }
+  return <button type="button" className={'iconbtn fav-btn' + (blocked ? ' on' : '')} aria-pressed={blocked}
+    aria-label={blocked ? t('Unblock exercise') : t('Block exercise')} title={blocked ? t('Unblock exercise') : t('Block exercise')} onClick={flip}>
+    <Icon name={blocked ? 'machineOff' : 'xmark'} />
+  </button>
+}
+
 function ExerciseDetail({ ex, close }) {
   useLang() // the description and steps arrive in their own chunk the first time a sheet asks
   // The best and last time in the exercise's own weight unit (#657).
@@ -1602,6 +1616,7 @@ function ExerciseDetail({ ex, close }) {
     <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
       <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
       <FavButton id={ex.id} />
+      <BlockButton id={ex.id} />
     </div>
     <Media ex={ex} />
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
@@ -2121,7 +2136,8 @@ function ExercisePicker({ onPick, title, close, like, actionIcon, backups, askCo
   const bpStrip = useRef(null), eqStrip = useRef(null), catStrip = useRef(null)
   const onSearchFocus = useSheetKeyboard(searchRef)
   const moreRef = useAutoMore(() => setShown(s => s + 50))
-  const all = allExercises(st).filter(e => e.id !== like)
+  // Fork: blocked exercises are never offered (lib/blocked.js).
+  const all = withoutBlocked(st, allExercises(st)).filter(e => e.id !== like)
   // The search words, built while the phone is idle before the first letter (review 1.4.6).
   useEffect(() => { warmSearch(all) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const gymS = gym == null ? st : { ...st, equipFilterOn: !!gym, activeEquipId: gym || st.activeEquipId }
@@ -2701,7 +2717,7 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
     }, { title: t('Add a backup'), like: ex.id })
   }
   const suggestions = subs.length < MAX_BACKUPS
-    ? backupSuggestions(allExercises(live), ex, { taken: subs, available: e => exAvailable(live, e), n: Math.min(3, MAX_BACKUPS - subs.length) })
+    ? backupSuggestions(allExercises(live), ex, { taken: subs, available: e => !isBlocked(live, e.id) && exAvailable(live, e), n: Math.min(3, MAX_BACKUPS - subs.length) })
     : []
   const configure = b => {
     const own = latest.current.configs[b.id]

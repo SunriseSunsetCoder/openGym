@@ -224,6 +224,12 @@ function laneOrder(entries, muscles) {
    slots stay for exercises outside `keep` however much the plan and history pin, so a review has
    something to swap in (#829). It can take the slice past `max`, never past MAX_LIBRARY unless
    `keep` alone does. */
+/** Fork: the ids in S.blockedEx that are blocked now (an entry with on: true; a cleared one is { _ts }). */
+export function blockedIdsOf(S) {
+  const m = S && typeof S.blockedEx === 'object' && !Array.isArray(S.blockedEx) ? S.blockedEx : {};
+  return new Set(Object.keys(m).filter(id => m[id] && m[id].on === true));
+}
+
 export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus = [], fresh = 0 } = {}) {
   const wanted = (equipment || []).map(x => String(x).toLowerCase());
   // A custom exercise's name and body part are whatever the person typed, and its id is
@@ -239,15 +245,18 @@ export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
+  // Fork: exercises the person blocked (S.blockedEx, frontend/src/lib/blocked.js) never reach
+  // the Coach, so it cannot put them in a plan, a swap or an answer.
+  const blocked = blockedIdsOf(S);
   const filtered = (wanted.length ? LIBRARY.filter(e => equipmentAllows(wanted, e.id)) : LIBRARY)
-    .filter(e => (!noDumbbells || !isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id));
+    .filter(e => !blocked.has(e.id) && (!noDumbbells || !isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id));
   const equipped = filtered.length ? filtered : LIBRARY;
   // Same reasoning as the equipment fallback: a filter that removed everything is not a filter
   // worth honouring. Someone whose only kit reaches nothing but stretches gets the stretches.
   const lifts = equipped.filter(e => !isStretch(e));
   const base = lifts.length ? lifts : equipped;
 
-  const pinned = new Set(keep.filter(id => LIB_BY_ID.has(id)));
+  const pinned = new Set(keep.filter(id => LIB_BY_ID.has(id) && !blocked.has(id)));
   const out = [];
   const taken = new Set();
   const add = e => { if (!taken.has(e.id)) { taken.add(e.id); out.push(e); } };
@@ -310,11 +319,12 @@ export function swapSlice(S, equipment, exId, { keep = [], max = 36 } = {}) {
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
-  const fits = e => equipmentAllows(wanted, e.id) && !(noDumbbells && isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id) && !isStretch(e) && e.id !== exId;
+  const blocked = blockedIdsOf(S);
+  const fits = e => !blocked.has(e.id) && equipmentAllows(wanted, e.id) && !(noDumbbells && isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id) && !isStretch(e) && e.id !== exId;
   const out = [];
   const taken = new Set();
   const add = e => { if (e && !taken.has(e.id) && out.length < max) { taken.add(e.id); out.push(e); } };
-  for (const id of keep) add(LIB_BY_ID.get(id));
+  for (const id of keep) if (!blocked.has(id)) add(LIB_BY_ID.get(id));
   if (focus) {
     const same = LIBRARY.filter(e => e.tg === focus.tg && fits(e));
     // Spread over the kinds of equipment, so the slice is not twelve cable variations of one press.

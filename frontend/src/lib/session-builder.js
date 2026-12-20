@@ -28,6 +28,7 @@ import { fatigueOf, LB_TO_KG } from './recovery.ts'
 import { FATIGUE_RECOVERING_BELOW } from './recovery-view.js'
 import { favIds } from './favourites.js'
 import { defaultConfig, lastBW } from './history.ts'
+import { isBlocked } from './blocked.js'
 import { activityStimuli } from './activities.js'
 
 export const DURATIONS = [20, 40, 60]
@@ -133,7 +134,7 @@ export function buildSession (S, { terms = [], minutes = 40, seed = 1, now = Dat
   // Every exercise that can be done here and is a real working set for at least one target muscle.
   const pool = []
   for (const e of allExercises(S)) {
-    if (!e || skip.has(e.id) || isCardio(e) || !exAvailable(S, e)) continue
+    if (!e || skip.has(e.id) || isCardio(e) || !exAvailable(S, e) || isBlocked(S, e.id)) continue
     const custom = isCustomEx(e)
     const n = count[e.id] || 0
     const name = e.n || ''

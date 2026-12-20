@@ -29,3 +29,5 @@
 .fork-meal-n, .fork-meal-del { min-width: 44px; border-radius: 12px; border: 0; background: var(--fill, rgba(127,127,127,.14)); color: inherit; font: inherit; cursor: pointer; }
 .fork-newmeal { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 6px; margin-top: 10px; }
 .fork-newmeal .btn { grid-column: 1 / -1; }
+.fork-blocked { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.fork-blocked .fork-link { padding: 0; }
