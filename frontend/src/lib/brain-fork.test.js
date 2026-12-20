@@ -94,6 +94,12 @@ describe('todayPlan', () => {
     expect(p.kind).toBe('lift')
     expect(p.reasons).toContain('lifts-tight')
   })
+  it('says the target is out of reach on the last day of an empty week', () => {
+    const p = todayPlan({ S: base(), today: '2026-12-20' })
+    expect(p.kind).toBe('lift')
+    expect(p.reasons).toContain('lifts-catchup')
+    expect(p.reasons).not.toContain('lifts-tight')
+  })
   it('swaps lifting for Zone 2 on a red day', () => {
     const p = todayPlan({ S: base(), today: '2026-12-14', plannedIds: ['r1'], readiness: { level: 'red' } })
     expect(p.kind).toBe('zone2')

@@ -34,6 +34,7 @@ const REASON = {
   planned: () => t('It is on your plan for today.'),
   'lifts-behind': () => t('You are behind on lifts this week.'),
   'lifts-tight': () => t('The lifts left this week need every day that is left.'),
+  'lifts-catchup': () => t('The weekly lift target is out of reach now, but one good session still counts.'),
   'travel-lift': () => t('Travel day: use the hotel gym, swaps are fine.'),
   'readiness-amber': () => t('Readiness is moderate: keep the weights about 10% lighter.'),
   'readiness-red': () => t('Readiness is low: skip hard lifting today.'),
@@ -119,7 +120,7 @@ export default function TodayPlanCard({ S }) {
       <span>{t('Lifts {0}/{1}', tally.lifts, targets.lifts[0])}</span>
       <span>{t('Zone 2 {0}/{1}', tally.z2, targets.z2)}</span>
       {targets.swim > 0 && <span>{t('Swims {0}/{1}', tally.swims, targets.swim)}</span>}
-      <span>{t('{0} days left', tally.daysLeft)}</span>
+      <span>{tally.daysLeft === 1 ? t('Last day of the week') : t('{0} days left', tally.daysLeft)}</span>
     </div>
 
     <div className="fork-actions">

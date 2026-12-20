@@ -94,7 +94,10 @@ export function todayPlan({ S, today, plannedIds = [], readiness = null, travelD
 
   if (wantLift) {
     const reasons = [planned.length ? 'planned' : 'lifts-behind']
-    if (tightLifts) reasons.push('lifts-tight')
+    // More lifts still needed than days left: the target is out of reach this week, so say so
+    // rather than claiming every day is needed; one good session still counts.
+    if (needLifts > days) reasons.push('lifts-catchup')
+    else if (tightLifts) reasons.push('lifts-tight')
     if (travel) reasons.push('travel-lift')
     const lighter = level === 'amber'
     if (lighter) reasons.push('readiness-amber')
