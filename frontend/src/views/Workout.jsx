@@ -100,6 +100,7 @@ import { repHoldOf } from '../lib/rep-hold.ts'
 import { tempoOf, normalizeTempo, guideReps } from '../lib/tempo.js'
 import { usesBands, setBandsOf, toggleSetBand, bandsOf } from '../lib/bands.js'
 import { BandChips } from '../components/Bands.jsx'
+import { withBlocked } from '../lib/blocked.js'
 import { isoDir } from '../lib/bidi.js'
 
 // How long after a key starts a hold the same key is not yet its "Done" (#133). A USB button
@@ -657,6 +658,8 @@ function ExerciseBlock({ entryIdx, compact, listed, dense, editing, onToggle, on
           onProgressionSettings && { icon: 'slider', label: t('Exercise settings'), sub: guidance ? t(guidance.policyLabel) : t('Sets, reps, rest, progression'), onClick: onProgressionSettings },
           plateLoading && { icon: 'plate', label: t('Plate loading'), sub: loadSummary, onClick: () => barWeightSheet(entry.id, cfg) },
           { icon: 'info', label: t('How to do it'), onClick: () => exerciseDetailSheet(ex) },
+          // Fork: block this exercise for good, then pick its replacement (lib/blocked.js).
+          onSwap && { icon: 'machineOff', label: t('Block and swap'), sub: t('Never offer this exercise again'), disabled: busy, onClick: () => { useStore.getState().update(s => { s.blockedEx = withBlocked(s, entry.id, true) }); onSwap() } },
           youtubeSearchUrl(ex) && { icon: 'play', label: t('Watch on YouTube'), sub: t('Opens a search for good form'), onClick: () => openExternal(youtubeSearchUrl(ex)) },
           routineUpdate && { icon: 'clipboard', label: t('Update routine'), sub: routineUpdate.sub, onClick: routineUpdate.run },
         ] },

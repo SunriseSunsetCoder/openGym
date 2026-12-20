@@ -36,6 +36,7 @@ import { youtubeSearchUrl } from '../lib/youtube.js'
 import { openExternal } from '../components/CustomMedia.jsx'
 import { isOn } from '../lib/modules.js'
 import CardioEffortChip from '../components/CardioEffortChip.jsx'
+import { withBlocked } from '../lib/blocked.js'
 import EmptyState from '../components/EmptyState.jsx'
 
 const firstIncomplete = entry => {
@@ -277,6 +278,8 @@ export default function FocusView({
       { more: [
         { title: t('Exercise'), items: [
           onProgressionSettings && { icon: 'slider', label: t('Exercise settings'), sub: t('Sets, reps, rest, progression'), onClick: onProgressionSettings },
+          // Fork: block this exercise for good, then pick its replacement (lib/blocked.js).
+          onSwap && { icon: 'machineOff', label: t('Block and swap'), sub: t('Never offer this exercise again'), disabled: busy, onClick: () => { useStore.getState().update(s => { s.blockedEx = withBlocked(s, entry.id, true) }); onSwap() } },
           mode === 'reps' && { icon: 'plate', label: t('Plate loading'), onClick: () => barWeightSheet(entry.id, { ...(entry.target || {}), id: entry.id }) },
           youtubeSearchUrl(exOr(entry.id)) && { icon: 'play', label: t('Watch on YouTube'), sub: t('Opens a search for good form'), onClick: () => openExternal(youtubeSearchUrl(exOr(entry.id))) },
         ] },
