@@ -3057,6 +3057,7 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       : <div className="row between" style={{ gap: 8, alignItems: 'flex-start' }}>
           <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
           <FavButton id={ex.id} />
+          <BlockButton id={ex.id} />
         </div>}
     <Media ex={ex} notes={c.notes} />
     {/* The same tags the exercise detail sheet shows, secondaries included: choosing what goes
