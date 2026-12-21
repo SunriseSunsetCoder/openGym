@@ -31,3 +31,6 @@
 .fork-newmeal .btn { grid-column: 1 / -1; }
 .fork-blocked { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 .fork-blocked .fork-link { padding: 0; }
+
+.fork-routines { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.fork-routine { padding: 3px 10px; border-radius: 999px; background: var(--fill, rgba(127,127,127,.15)); font-weight: 600; font-size: var(--fs-footnote, 13px); }

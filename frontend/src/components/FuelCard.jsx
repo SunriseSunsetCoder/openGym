@@ -1,14 +1,19 @@
 // Home → Protein (fork addition): today's protein against your floor, your saved meals as one-tap
 // buttons, and a small form to save a new one (lib/meals.js). Hidden until a protein floor is set
 // or a meal is saved, so a profile that never asked for it never sees it.
+// Once this device is linked to openNutrition (Settings, Integrations, Sister apps), the card reads
+// that day's totals from there instead, and the meal buttons give way to a link to openNutrition,
+// where the food is logged.
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { todayISO } from '../lib/format.ts'
 import { brainOf } from '../lib/brain.js'
-import { mealsOf, withMeal, withMealLogged, dayLog, dayTotals, proteinAverage } from '../lib/meals.js'
+import { mealsOf, withMeal, withMealLogged, dayLog, dayTotals, proteinAverage, linkedProtein } from '../lib/meals.js'
+import { fmtAgo } from '../lib/format.ts'
 import { Button } from './ui.jsx'
 import CardHead from './CardHead.jsx'
+import { useNutritionLink } from './SisterApps.jsx'
 import './fork.css'
 
 export default function FuelCard({ S }) {
@@ -18,8 +23,10 @@ export default function FuelCard({ S }) {
   const [name, setName] = useState('')
   const [p, setP] = useState('')
   const [kcal, setKcal] = useState('')
-  if (!b.proteinFloor && !meals.length) return null
+  const link = useNutritionLink()
   const today = todayISO()
+  if (link) return <LinkedFuel link={link} floor={b.proteinFloor} today={today} />
+  if (!b.proteinFloor && !meals.length) return null
   const log = dayLog(S, today)
   const tot = dayTotals(S, today)
   const avg = proteinAverage(S, today, 7)
@@ -56,5 +63,30 @@ export default function FuelCard({ S }) {
       <Button variant="primary" onClick={saveNew}>{t('Save meal')}</Button>
     </div>}
     <button type="button" className="fork-link" onClick={() => setEditing(e => !e)}>{editing ? t('Done') : t('Edit meals')}</button>
+  </div>
+}
+
+/** The card while this device reads openNutrition: its numbers, no meal buttons. */
+function LinkedFuel({ link, floor, today }) {
+  const { today: day, avg } = linkedProtein(link.days, today, 7)
+  const target = floor || day?.target?.protein || 0
+  const p = day?.protein != null ? Math.round(day.protein) : null
+  const pct = target && p != null ? Math.min(100, Math.round((p / target) * 100)) : 0
+  const parts = []
+  if (day?.kcal != null) parts.push(day.target?.kcal ? t('{0} of {1} kcal', Math.round(day.kcal), Math.round(day.target.kcal)) : t('{0} kcal', Math.round(day.kcal)))
+  if (avg) parts.push(t('7-day average {0} g over {1} logged days', avg.p, avg.days))
+  return <div className="card fork-fuel">
+    <CardHead icon="bolt" tint="var(--green)" eyebrow={t('Protein today · openNutrition')}
+      title={p == null ? t('Nothing logged yet today') : target ? t('{0} of {1} g', p, target) : t('{0} g', p)}
+      sub={parts.join(' · ') || null} />
+    {target > 0 && p != null && <div className="fork-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div style={{ width: pct + '%' }} className={pct >= 100 ? 'ok' : ''} />
+    </div>}
+    {day?.partial && <p className="fork-note">{t('Some of today’s entries have no calories, so these are lower bounds.')}</p>}
+    {link.error && <p className="fork-note">{t('Could not refresh from openNutrition just now. Showing what it read last.')}</p>}
+    <div className="fork-actions">
+      <a className="fork-link" href={link.url} target="_blank" rel="noopener noreferrer">{t('Log food in openNutrition')}</a>
+      {link.at > 0 && <span className="fork-note">{t('Updated {0}', fmtAgo(link.at))}</span>}
+    </div>
   </div>
 }

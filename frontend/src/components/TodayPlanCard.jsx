@@ -99,6 +99,12 @@ export default function TodayPlanCard({ S }) {
         ? (band ? t('{0} min at {1} to {2} bpm', plan.minutes, band[0], band[1]) : t('{0} min, easy enough to talk', plan.minutes))
         : plan.kind === 'lift' && plan.finisher ? t('Then {0} min of Zone 2', plan.minutes) : null} />
 
+    {plan.kind === 'lift' && plan.routineIds.length > 0 && <div className="fork-routines">
+      {plan.routineIds.map(id => S.routines.find(r => r.id === id)).filter(Boolean).map(r =>
+        <span key={r.id} className="fork-routine">{r.emoji ? r.emoji + ' ' : ''}{r.name}</span>)}
+    </div>}
+    {plan.kind === 'lift' && plan.routineIds.length > 1 && <p className="fork-note">{t('Your Plan puts more than one routine on today. Change it in Plan if that is not what you want.')}</p>}
+
     <ul className="fork-reasons">
       {plan.reasons.map(r => REASON[r] && <li key={r}>{REASON[r]()}</li>)}
     </ul>

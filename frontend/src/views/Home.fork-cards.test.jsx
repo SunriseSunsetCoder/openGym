@@ -34,4 +34,22 @@ describe('fork cards on Home', () => {
     mountWith({ brain: { proteinFloor: 155, _ts: 1 } })
     expect(host.querySelector('.fork-fuel')).toBeTruthy()
   })
+  it('reads the Protein card from openNutrition when this device is linked', () => {
+    const today = new Date(); const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0')
+    localStorage.setItem('gym_sister_nutrition_v1', JSON.stringify({ url: 'https://n.example', hint: 'abcd', linkedAt: 1, at: Date.now(), days: { [iso]: { date: iso, protein: 120, kcal: 1800 } } }))
+    try {
+      mountWith({ brain: { proteinFloor: 160, _ts: 1 } })
+      expect(errs.join('\n')).toBe('')
+      const card = host.querySelector('.fork-fuel')
+      expect(card.textContent).toContain('120 of 160 g')
+      expect(card.textContent).toContain('openNutrition')
+      expect(card.querySelector('.fork-meal-add')).toBeNull()
+    } finally { localStorage.removeItem('gym_sister_nutrition_v1') }
+  })
+  it('names the routines the Today plan picked', () => {
+    const r = { id: 'ra', name: 'Coach Upper', ex: [] }
+    const wd = new Date().getDay()
+    mountWith({ routines: [r], week: { [wd]: ['ra'] }, brain: { lifts: [1, 7], z2: 0, swim: 0, _ts: 1 } })
+    expect(host.querySelector('.fork-routines')?.textContent || '').toContain('Coach Upper')
+  })
 })

@@ -6,7 +6,7 @@ import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.ts'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
 import { uid, exerciseNameText } from '../lib/format.ts'
-import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
+import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.ts'
 import { Thumb } from '../components/Media.jsx'
@@ -578,7 +578,7 @@ export default function RoutineEdit() {
     </div>
 
     {blockedCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--red)' }}>
-      <div className="small">{tn('{0} exercise here is one you blocked. Tap it to swap it out.', '{0} exercises here are ones you blocked. Tap each to swap it out.', blockedCount)}</div>
+      <div className="small">{t('Blocked exercises in this routine: {0}. Tap each to swap it out.', blockedCount)}</div>
     </div>}
     {missingCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--orange)' }}>
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>

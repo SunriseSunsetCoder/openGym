@@ -5,7 +5,7 @@
 // CUT_MIN_RATE a week, a bulk wants it up no faster than BULK_MAX_RATE, maintain wants it within
 // MAINTAIN_BAND. With fewer than MIN_WEIGHINS weigh-ins over the window there is nothing to say.
 import { brainOf } from './brain.js'
-import { proteinAverage } from './meals.js'
+import { proteinAverage, linkedProtein } from './meals.js'
 import { zone2Between } from './hr-zones.js'
 
 export const WINDOW_DAYS = 21
@@ -45,8 +45,10 @@ export function weeklyRate(bodyweight, today, days = WINDOW_DAYS) {
 /**
  * { status: 'on-track' | 'plateau' | 'too-fast' | 'unknown', rate, avg, phase, levers: [...] }.
  * Levers are only the ones the log can show: protein under the floor, Zone 2 under the quota.
+ * `nutritionDays`: openNutrition's days when this device is linked (lib/sister-nutrition.js); its
+ * protein then stands in for the saved-meal log.
  */
-export function plateauCheck(S, today) {
+export function plateauCheck(S, today, nutritionDays = null) {
   const brain = brainOf(S)
   const rate = weeklyRate(S?.bodyweight, today)
   const avg = avgOn(S?.bodyweight, today)
@@ -57,7 +59,7 @@ export function plateauCheck(S, today) {
   else status = Math.abs(rate) > MAINTAIN_BAND ? 'too-fast' : 'on-track'
   const levers = []
   if (status === 'plateau') {
-    const prot = proteinAverage(S, today, 7)
+    const prot = nutritionDays ? linkedProtein(nutritionDays, today, 7).avg : proteinAverage(S, today, 7)
     if (brain.proteinFloor && prot && prot.p < brain.proteinFloor) levers.push({ kind: 'protein', value: prot.p, target: brain.proteinFloor })
     const from = isoOf(t(today) - 13 * DAY)
     const z2 = zone2Between(S, from, today).length

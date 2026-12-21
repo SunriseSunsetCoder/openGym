@@ -85,3 +85,25 @@ export function proteinAverage(S, today, days = 7) {
   }
   return vals.length ? { p: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length), days: vals.length } : null
 }
+
+/**
+ * Protein from openNutrition (fork addition), when this device is linked (lib/sister-nutrition.js).
+ * `days` is the link's cache ({ iso: { date, protein, kcal, target } }). Returns the day itself and
+ * the average over the logged days among the last `n`, or nulls. A day not logged is not a zero.
+ */
+export function linkedProtein(days, today, n = 7) {
+  const map = days && typeof days === 'object' ? days : {}
+  const d = new Date(today + 'T12:00:00')
+  const vals = []
+  for (let i = 0; i < n; i++) {
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    const v = map[iso]?.protein
+    if (v != null && Number.isFinite(+v)) vals.push(+v)
+    d.setDate(d.getDate() - 1)
+  }
+  const day = map[today] || null
+  return {
+    today: day,
+    avg: vals.length ? { p: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length), days: vals.length } : null,
+  }
+}

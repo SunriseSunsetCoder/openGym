@@ -3,7 +3,7 @@ import { brainOf, withBrain, BRAIN_DEFAULTS } from './brain.js'
 import { maxHrOf, zone2Of, zone2Session, zone2Between } from './hr-zones.js'
 import { readinessOf } from './readiness.js'
 import { todayPlan, weekTallyOf, swimSession, isLiftWorkout } from './today-plan.js'
-import { mealsOf, withMeal, withMealLogged, dayTotals, proteinAverage } from './meals.js'
+import { mealsOf, withMeal, withMealLogged, dayTotals, proteinAverage, linkedProtein } from './meals.js'
 import { weeklyRate, plateauCheck, avgOn } from './plateau.js'
 import { parseIcs, travelDaysOf, eventDays } from './travel-calendar.js'
 import { isBlocked, blockedIds, withBlocked, withoutBlocked } from './blocked.js'
@@ -154,6 +154,13 @@ describe('meals', () => {
     expect(S.meals.m1).toEqual({ _ts: 2 })
     expect(mealsOf(S)).toEqual([])
   })
+  it('reads linked openNutrition days, skipping days not logged', () => {
+    const days = { '2026-12-12': { protein: 999 }, '2026-12-17': { protein: 150 }, '2026-12-19': { protein: 170, kcal: 2100 } }
+    const r = linkedProtein(days, '2026-12-19', 7)
+    expect(r.today).toEqual({ protein: 170, kcal: 2100 })
+    expect(r.avg).toEqual({ p: 160, days: 2 })
+    expect(linkedProtein(null, '2026-12-19')).toEqual({ today: null, avg: null })
+  })
   it('averages protein over logged days', () => {
     const S = { meals: { m1: { name: 'A', p: 100, _ts: 1 } }, mealLog: { '2026-12-18': { items: { m1: 1 }, _ts: 1 }, '2026-12-19': { items: { m1: 2 }, _ts: 1 } } }
     expect(proteinAverage(S, '2026-12-19')).toEqual({ p: 150, days: 2 })
@@ -173,6 +180,13 @@ describe('plateau', () => {
     const r = plateauCheck(S, '2026-12-19')
     expect(r.status).toBe('plateau')
     expect(r.levers.map(l => l.kind)).toEqual(['protein', 'z2'])
+  })
+  it('reads protein from openNutrition when linked', () => {
+    const S = { bodyweight: series(195.6, 0), brain: { phase: 'cut', proteinFloor: 155, z2: 0 } }
+    const low = { '2026-12-18': { date: '2026-12-18', protein: 120 }, '2026-12-19': { date: '2026-12-19', protein: 130 } }
+    expect(plateauCheck(S, '2026-12-19', low).levers).toEqual([{ kind: 'protein', value: 125, target: 155 }])
+    const ok = { '2026-12-19': { date: '2026-12-19', protein: 170 } }
+    expect(plateauCheck(S, '2026-12-19', ok).levers).toEqual([])
   })
   it('sees a steady cut as on track', () => {
     const S = { bodyweight: series(197, -0.08), brain: { phase: 'cut' } }

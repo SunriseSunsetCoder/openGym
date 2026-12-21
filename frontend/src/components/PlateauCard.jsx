@@ -6,6 +6,7 @@ import { todayISO, fmtNum } from '../lib/format.ts'
 import { plateauCheck } from '../lib/plateau.js'
 import { brainOf } from '../lib/brain.js'
 import CardHead from './CardHead.jsx'
+import { useNutritionLink } from './SisterApps.jsx'
 import './fork.css'
 
 const STATUS = {
@@ -15,7 +16,8 @@ const STATUS = {
 }
 
 export default function PlateauCard({ S }) {
-  const r = plateauCheck(S, todayISO())
+  const link = useNutritionLink()
+  const r = plateauCheck(S, todayISO(), link ? link.days : null)
   if (r.status === 'unknown') return null
   const b = brainOf(S)
   const unit = S.unit || 'kg'
