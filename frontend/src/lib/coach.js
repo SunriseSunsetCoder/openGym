@@ -447,6 +447,13 @@ export function profileLines(p) {
 
 /* ============================ applying a created plan ============================ */
 
+/** Fork: a Coach routine's name, marked once: "Full Body A" → "Coach · Full Body A". */
+export function coachRoutineName(name) {
+  const n = String(name || '').trim() || t('Routine')
+  const mark = t('Coach')
+  return n.toLowerCase().startsWith(mark.toLowerCase()) ? n : mark + ' · ' + n
+}
+
 /**
  * Accepting a created plan is exactly importing a plan file (FR-18): routines arrive as new
  * ones with fresh ids, existing routines and history are never touched, and the week schedule
@@ -466,6 +473,12 @@ export function applyCreatedPlan(s, proposal, { schedule } = {}) {
     customEx: (bundle.customEx || []).map(c => { const { url, media, ...rest } = c || {}; return rest })
   }
   const res = mergePlan(s, stripped, { schedule })
+  // Fork: the Coach's routines say so in their name ("Coach · Full Body A"), so they never read
+  // like a starter plan's or your own routines of the same name.
+  for (const id of res.ids || []) {
+    const r = (s.routines || []).find(x => x.id === id)
+    if (r) r.name = coachRoutineName(r.name)
+  }
   // Only when the week actually moved — with the switch off the old schedule still stands, and
   // so do the reschedules made against it.
   if (schedule) sweepDayPlan(s, todayISO())

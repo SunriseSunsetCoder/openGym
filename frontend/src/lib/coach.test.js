@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   canonicalPlan, planHash, hashPlan, markStale, applicable, currentValue, ROUTINE_NAME_SEEN,
-  pushSnapshot, revertLast, canRevert, appendLog, applyChangeSet, applyCreatedPlan,
+  pushSnapshot, revertLast, canRevert, appendLog, applyChangeSet, applyCreatedPlan, coachRoutineName,
   recordDismissal, validateProposal, coachAvailable, hasConsent,
   recordDebrief, decisionBody, logEntry, lightBundle, changeValues, defaultTrainingDays,
   CHANGE_TYPES, SNAPSHOT_MAX, LOG_MAX, CONSENT_VERSION
@@ -479,6 +479,17 @@ describe('created plans', () => {
       applyCreatedPlan(s, { id: 'p1', kind: 'create', bundle }, { schedule: true })
       expect(s.dayPlan[future]).toBeUndefined()
       expect(s.dayPlan[past]).toBe('r1')       // history, not intent
+    })
+
+    it('marks the Coach routines in their names (fork)', () => {
+      const s = withOverrides()
+      const before = s.routines.length
+      const res = applyCreatedPlan(s, { id: 'p1', kind: 'create', bundle }, { schedule: false })
+      const added = s.routines.slice(before)
+      expect(added.length).toBe(res.ids.length)
+      for (const r of added) expect(r.name.startsWith('Coach · ')).toBe(true)
+      expect(coachRoutineName('Coach · Legs')).toBe('Coach · Legs')
+      expect(coachRoutineName('Full Body A')).toBe('Coach · Full Body A')
     })
 
     it('leaves them alone when the schedule was not taken', () => {
