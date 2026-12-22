@@ -52,4 +52,12 @@ describe('fork cards on Home', () => {
     mountWith({ routines: [r], week: { [wd]: ['ra'] }, brain: { lifts: [1, 7], z2: 0, swim: 0, _ts: 1 } })
     expect(host.querySelector('.fork-routines')?.textContent || '').toContain('Coach Upper')
   })
+  it('shows the Trends card once openNutrition is linked', () => {
+    localStorage.setItem('gym_sister_nutrition_v1', JSON.stringify({ url: 'https://n.example', hint: 'abcd', linkedAt: 1, at: Date.now(), days: {} }))
+    try {
+      mountWith({})
+      expect(errs.join('\n')).toBe('')
+      expect(host.querySelector('.fork-trends-card')?.textContent || '').toContain('Maintenance shows after')
+    } finally { localStorage.removeItem('gym_sister_nutrition_v1') }
+  })
 })

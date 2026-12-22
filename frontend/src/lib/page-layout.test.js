@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PAGES, arrange, cardState, groupHidden, isCustom, layoutOf, moveCard, orderedCards, placeCard, resetLayout, setCardState, dismissedNote, statsSectionOrder, sortSections, placeSection, moveSection } from './page-layout.js'
 import { mergeStates, stampEdits } from './sync-merge.ts'
-const FORK_IDS = new Set(['todayplan', 'fuel', 'plateau'])
+const FORK_IDS = new Set(['todayplan', 'fuel', 'plateau', 'trends'])
 
 const ids = page => PAGES[page].map(c => c.id)
 

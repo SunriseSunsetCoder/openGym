@@ -34,3 +34,20 @@
 
 .fork-routines { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 .fork-routine { padding: 3px 10px; border-radius: 999px; background: var(--fill, rgba(127,127,127,.15)); font-weight: 600; font-size: var(--fs-footnote, 13px); }
+
+/* Trends (views/Trends.jsx) */
+.fork-trends{display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+.fork-trends .chart{margin-top:8px}
+.fork-big{font-size:var(--fs-title1,28px);font-weight:700;margin:4px 0}
+.fork-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.fork-stats>div{display:flex;flex-direction:column;min-width:90px}
+.fork-stats b{font-size:var(--fs-title3,20px)}
+.fork-stats span{color:var(--label-2);font-size:var(--fs-footnote,13px)}
+.fork-table-wrap{overflow-x:auto;margin-top:8px}
+.fork-table{border-collapse:collapse;width:100%;font-size:var(--fs-footnote,13px);font-variant-numeric:tabular-nums}
+.fork-table th,.fork-table td{padding:6px 8px;text-align:end;white-space:nowrap;border-bottom:1px solid var(--sep,rgba(127,127,127,.2))}
+.fork-table th:first-child,.fork-table td:first-child{text-align:start}
+.fork-table th{color:var(--label-2);font-weight:500}
+.fork-table td.low{color:var(--red)}
+.fork-table td.down{color:var(--green)}
+.fork-table td.up{color:var(--orange)}

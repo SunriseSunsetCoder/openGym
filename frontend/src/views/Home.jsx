@@ -45,6 +45,7 @@ import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
 import TodayPlanCard from '../components/TodayPlanCard.jsx'
 import FuelCard from '../components/FuelCard.jsx'
 import PlateauCard from '../components/PlateauCard.jsx'
+import TrendsCard from '../components/TrendsCard.jsx'
 
 // Home = what to do now + a quick glance. Deep charts & history live in Stats.
 export default function Home() {
@@ -292,6 +293,8 @@ export default function Home() {
       { id: 'fuel', node: <FuelCard S={S} /> },
       // Fork: is the weight trend moving the way the phase wants (lib/plateau.js).
       { id: 'plateau', node: on('body') && <PlateauCard S={S} /> },
+      // Fork: maintenance measured from both apps, into the Trends screen (views/Trends.jsx).
+      { id: 'trends', node: <TrendsCard S={S} /> },
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
       { id: 'recap', node: <RecapHomeCard S={S} /> },
       // What has rested and what is still recovering, kindly (lib/recovery-hint.js).
