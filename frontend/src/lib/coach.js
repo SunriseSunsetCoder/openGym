@@ -603,7 +603,7 @@ const CHANGE_APPLY = {
   'add-routine': (s, c) => {
     const a = c.after
     s.routines.push({
-      id: uid(), name: a.name, emoji: a.emoji || '🏋️',
+      id: uid(), name: coachRoutineName(a.name), emoji: a.emoji || '🏋️',
       ...(POLICIES.includes(a.prog) ? { prog: a.prog } : {}),
       ex: a.ex.map(e => ({
         id: canonicalExId(e.id), sets: e.sets || 3, mode: e.mode || 'reps',
