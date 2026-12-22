@@ -1,0 +1,43 @@
+# Fork: once a month, try upstream openGym's latest main on top of this fork and run the tests.
+# Nothing is pushed. Green means "Sync fork" on the repository page is safe to press; red means a
+# change upstream collides with a fork change and needs a hand. The run summary says which.
+name: Fork upstream check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 8 1 * *'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge upstream main (locally only)
+        id: merge
+        run: |
+          git config user.name "fork-check"; git config user.email "fork-check@users.noreply.github.com"
+          git remote add upstream https://github.com/DuarteSantos8/openGym.git
+          git fetch --no-tags upstream main
+          BEHIND=$(git rev-list --count HEAD..upstream/main)
+          echo "behind=$BEHIND" >> "$GITHUB_OUTPUT"
+          if [ "$BEHIND" = "0" ]; then echo "### Up to date with upstream" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if ! git merge --no-edit upstream/main; then
+            { echo "### Upstream has $BEHIND new commits that collide with fork changes"; echo; echo 'Files in conflict:'; echo '```'; git diff --name-only --diff-filter=U; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### Upstream has $BEHIND new commits and merges cleanly" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.merge.outputs.behind != '0'
+        with:
+          node-version: '22'
+      - name: Tests on the merged code
+        if: steps.merge.outputs.behind != '0'
+        run: |
+          (cd frontend && npm ci --ignore-scripts --no-audit --no-fund && npm test)
+          (cd api && npm ci --no-audit --no-fund && npm test)
+          echo "Tests passed: safe to press **Sync fork**, then the APK builds itself." >> "$GITHUB_STEP_SUMMARY"
