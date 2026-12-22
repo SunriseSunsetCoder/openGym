@@ -105,7 +105,7 @@ export default function Trends() {
           <thead><tr>
             <th>{t('Week')}</th><th>{unit}</th><th>±</th>
             {link && <th>kcal</th>}{link && <th>{t('Protein')}</th>}
-            <th>{t('Lifts')}</th><th>{t('Zone 2')}</th><th>{t('Sleep')}</th><th>{t('RHR')}</th>
+            <th>{t('Lifts')}</th><th>{t('Zone 2')}</th><th>{t('Sleep')}</th><th>{t('RHR')}</th><th>{t('HRV')}</th>
           </tr></thead>
           <tbody>{weeks.slice().reverse().map(w => <tr key={w.to}>
             <td>{short(w.from)}</td>
@@ -117,6 +117,7 @@ export default function Trends() {
             <td className={w.targets.z2 && w.z2 < w.targets.z2 ? 'low' : ''} title={t('{0} min', w.z2min)}>{w.z2}</td>
             <td>{w.sleepH ?? '–'}</td>
             <td>{w.rhr ?? '–'}</td>
+            <td>{w.hrv ?? '–'}</td>
           </tr>)}</tbody>
         </table>
       </div>

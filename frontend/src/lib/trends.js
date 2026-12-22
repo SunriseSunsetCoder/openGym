@@ -78,6 +78,7 @@ export function weeksOf(S, nutritionDays, vitals, today, n = 12) {
     const vIn = Object.keys(vd).filter(d => d >= from && d <= to)
     const sleep = vIn.map(d => num(vd[d]?.sleepMin)).filter(v => v > 0)
     const rhr = vIn.map(d => num(vd[d]?.rhr)).filter(v => v > 0)
+    const hrv = vIn.map(d => num(vd[d]?.hrv)).filter(v => v > 0)
     const z2 = zone2Between(S, from, to)
     const w = avgOn(S?.bodyweight, to)
     out.push({
@@ -92,6 +93,7 @@ export function weeksOf(S, nutritionDays, vitals, today, n = 12) {
       z2min: z2.reduce((s, z) => s + (z.min || 0), 0),
       sleepH: sleep.length ? Math.round((mean(sleep) / 60) * 10) / 10 : null,
       rhr: rhr.length ? Math.round(mean(rhr)) : null,
+      hrv: hrv.length ? Math.round(mean(hrv)) : null,
       targets: { lifts: brain.lifts?.[0] ?? null, z2: brain.z2 ?? null, protein: brain.proteinFloor || null },
     })
   }

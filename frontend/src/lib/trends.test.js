@@ -46,6 +46,11 @@ describe('weeksOf', () => {
     expect(w[0].delta).toBeNull()
     expect(w[3].delta).toBe(-0.7)
   })
+  it('averages sleep, resting heart rate and HRV from the phone', () => {
+    const vitals = { days: { [TODAY]: { sleepMin: 420, rhr: 58, hrv: 40 }, [iso(TODAY, -1)]: { sleepMin: 480, rhr: 60, hrv: 50 } } }
+    const w = weeksOf({ unit: 'lb', bodyweight: bw, workouts: [] }, food, vitals, TODAY, 1)
+    expect(w[0]).toMatchObject({ sleepH: 7.5, rhr: 59, hrv: 45 })
+  })
 })
 
 describe('weeksToTarget', () => {
