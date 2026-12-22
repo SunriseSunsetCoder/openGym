@@ -47,12 +47,18 @@ jobs:
             echo "::error::Add the FORK_DEBUG_KEYSTORE secret first (see the top of this file)."
             exit 1
           fi
-          mkdir -p ~/.android
-          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey > /dev/null
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/fork.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/fork.keystore" -storepass android -alias androiddebugkey > /dev/null
+          echo "FORK_KEYSTORE=$RUNNER_TEMP/fork.keystore" >> "$GITHUB_ENV"
       - name: Sideload APK (debug-signed)
         working-directory: frontend/android
         run: ./gradlew --no-daemon assembleSideloadDebug
+      - name: Signing key fingerprint (must be the same on every run)
+        run: |
+          APK=$(ls frontend/android/app/build/outputs/apk/sideload/debug/*.apk | head -1)
+          FP=$("$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$APK" | grep -m1 'SHA-256' | sed 's/.*: //')
+          echo "Signed with: $FP"
+          echo "### Signing key SHA-256: \`${FP:0:16}…\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: opengym-fork-apk
