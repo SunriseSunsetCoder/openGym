@@ -12,6 +12,10 @@ import { brainOf } from './brain.js'
 import { avgOn } from './plateau.js'
 import { isLiftWorkout, isSwimWorkout } from './today-plan.js'
 import { zone2Between } from './hr-zones.js'
+import { adherence } from './rules.js'
+import { topLiftsOf } from './report.js'
+import { keyLiftsOf } from './key-lifts.ts'
+import { e1rmSeries } from './onerm.ts'
 
 export const KCAL_PER = { lb: 3500, kg: 7700 }
 export const MAINT_MIN_FOOD_DAYS = 10
@@ -94,6 +98,7 @@ export function weeksOf(S, nutritionDays, vitals, today, n = 12) {
       sleepH: sleep.length ? Math.round((mean(sleep) / 60) * 10) / 10 : null,
       rhr: rhr.length ? Math.round(mean(rhr)) : null,
       hrv: hrv.length ? Math.round(mean(hrv)) : null,
+      rules: adherence(S, from, to),
       targets: { lifts: brain.lifts?.[0] ?? null, z2: brain.z2 ?? null, protein: brain.proteinFloor || null },
     })
   }
@@ -112,4 +117,22 @@ export function weeksToTarget(currentAvg, target, ratePerWeek) {
   if (Math.abs(gap) < 0.5) return 0
   if (Math.sign(gap) !== Math.sign(ratePerWeek)) return null
   return Math.ceil(gap / ratePerWeek)
+}
+
+/**
+ * Estimated 1RM of the lifts that matter over [from, to]: your key lifts (Stats), else the most
+ * trained. [{ id, points: [{ d, t, y }], last, change, pct }]; change between the first and last
+ * session in the range, pct as a share of the first.
+ */
+export function strengthOf(S, from, to, max = 4) {
+  const keys = keyLiftsOf(S)
+  const list = keys.length
+    ? keys.slice(0, max).map(id => ({ id, points: e1rmSeries(S, id).filter(p => p.d >= from && p.d <= to).map(p => ({ d: p.d, t: p.t, y: p.y })) }))
+    : topLiftsOf(S, (S?.workouts || []).filter(w => w?.d >= from && w.d <= to), { from, to }, max)
+  return list.filter(l => l.points.length).map(l => {
+    const first = l.points[0].y, last = l.points[l.points.length - 1].y
+    return { id: l.id, points: l.points, last: Math.round(last * 10) / 10,
+      change: l.points.length > 1 ? Math.round((last - first) * 10) / 10 : null,
+      pct: l.points.length > 1 && first > 0 ? Math.round(((last - first) / first) * 1000) / 10 : null }
+  })
 }

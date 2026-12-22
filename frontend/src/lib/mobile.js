@@ -267,20 +267,27 @@ export async function syncReminder(S, interactive = false) {
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
+      // Fork: the protein anchor and the weekly summary (lib/fork-notify.js).
+      ...Array.from({ length: 28 }, (_, d) => ({ id: 6000 + d })),
     ] }).catch(() => {})
+    const fork = await import('./fork-notify.js')
+    const forkOn = fork.forkNotifyOn(S)
     const r = S.reminder
     // The check-in reminder (lib/checkin-reminder.js) is its own switch: on without the workout one.
     const checkin = reminderOf(S).on
     // The background check (lib/nudge-check.js) follows what is scheduled: nothing, nothing to check.
     const check = notifications => import('./nudge-check.js').then(m => m.armNudgeCheck(S, notifications)).catch(() => {})
-    if (!r?.on && !checkin) { await check([]); return true }
+    if (!r?.on && !checkin && !forkOn) { await check([]); return true }
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') { await check([]); return false }
     // Settings → Reminders → Sounds (lib/reminder-sounds.js): each kind on the channel of its sound.
     const [workoutCh, checkinCh] = await reminderChannels(S)
     const notifications = onChannel(r?.on ? [...buildReminderNotifications(S), ...buildNudgeNotifications(S)] : [], workoutCh)
-    const checkins = onChannel(checkin ? buildCheckinNotifications(S, { t, names: keys => checkinNames(S, keys, t) }) : [], checkinCh)
+    const checkins = onChannel([
+      ...(checkin ? buildCheckinNotifications(S, { t, names: keys => checkinNames(S, keys, t) }) : []),
+      ...(forkOn ? fork.buildForkNotifications(S) : []),
+    ], checkinCh)
     // Exact when Android allows it; the "Alarms & reminders" screen only from the Settings switch (lib/exact-alarm.js).
     if (notifications.length || checkins.length) {
       const { withoutAlarmPrompt } = await import('./exact-alarm.js')

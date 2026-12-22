@@ -9,7 +9,10 @@ import { useStore } from '../store/useStore.js'
 import { todayISO } from '../lib/format.ts'
 import { brainOf } from '../lib/brain.js'
 import { avgOn } from '../lib/plateau.js'
-import { maintenanceOf, weeksOf, weeksToTarget } from '../lib/trends.js'
+import { maintenanceOf, weeksOf, weeksToTarget, strengthOf } from '../lib/trends.js'
+import { phaseOf } from '../lib/phase.js'
+import { exerciseOf } from '../lib/exercises.ts'
+import { exerciseNameFor } from '../lib/i18n.js'
 import { loadHealth, onHealthChange } from '../lib/health-sync.js'
 import { useNutritionLink } from '../components/SisterApps.jsx'
 import LineChart from '../components/LineChart.jsx'
@@ -46,6 +49,9 @@ export default function Trends() {
   const avg = avgOn(S.bodyweight, today)
   const eta = m.kcal != null ? weeksToTarget(avg, target, m.rate) : null
   const unit = S.unit || 'lb'
+  const phase = phaseOf(S, m, avg, today)
+  const lifts = useMemo(() => strengthOf(S, back(today, n * 7 - 1), today, 4), [S, today, n])
+  const anyRules = weeks.some(w => w.rules)
 
   const pts = (key) => weeks.filter(w => w[key] != null).map(w => ({ t: ms(w.to), y: w[key], d: w.to }))
   const rate = m.kcal != null ? m.rate : null
@@ -73,6 +79,7 @@ export default function Trends() {
           <div><b>{(rate > 0 ? '+' : '') + rate} {unit}</b><span>{t('per week')}</span></div>
           <div><b>{m.intake - m.kcal > 0 ? '+' : ''}{(m.intake - m.kcal).toLocaleString()}</b><span>{t('kcal a day vs maintenance')}</span></div>
           {target ? <div><b>{eta == null ? '–' : eta === 0 ? t('There') : t('{0} wk', eta)}</b><span>{t('to {0} {1}', target, unit)}</span></div> : null}
+          {phase.target.kcal != null && <div><b>{phase.target.kcal.toLocaleString()}</b><span>{t('kcal a day for this phase')}</span></div>}
         </div>
       </> : <>
         <div className="fork-big muted">{t('Not enough data yet')}</div>
@@ -98,6 +105,18 @@ export default function Trends() {
         : <p className="fork-note">{t('Shows once two weeks have logged food.')}</p>}
     </div>}
 
+    <div className="card">
+      <div className="lbl2">{t('Strength, estimated 1RM')}</div>
+      {lifts.length ? <>
+        <div className="chart"><LineChart points={lifts[0].points} h={130} unit={unit} color="var(--purple)" ariaLabel={t('Estimated 1RM')} /></div>
+        <ul className="fork-summary-list">{lifts.map(l => <li key={l.id}>
+          {exerciseOf(l.id) ? exerciseNameFor(exerciseOf(l.id)) : l.id}: <b>{l.last} {unit}</b>
+          {l.change != null && <span className={l.change >= 0 ? 'fork-up' : 'fork-down'}> {(l.change > 0 ? '+' : '') + l.change} ({(l.pct > 0 ? '+' : '') + l.pct}%)</span>}
+        </li>)}</ul>
+        <p className="fork-note">{t('Holding or climbing during a cut means you are keeping your muscle. Pick the lifts shown under Stats, Key lifts.')}</p>
+      </> : <p className="fork-note">{t('Shows once you log weighted sets.')}</p>}
+    </div>
+
     <div className="card fork-weeks">
       <div className="lbl2">{t('Week by week')}</div>
       <div className="fork-table-wrap">
@@ -105,7 +124,7 @@ export default function Trends() {
           <thead><tr>
             <th>{t('Week')}</th><th>{unit}</th><th>±</th>
             {link && <th>kcal</th>}{link && <th>{t('Protein')}</th>}
-            <th>{t('Lifts')}</th><th>{t('Zone 2')}</th><th>{t('Sleep')}</th><th>{t('RHR')}</th><th>{t('HRV')}</th>
+            <th>{t('Lifts')}</th><th>{t('Zone 2')}</th><th>{t('Sleep')}</th><th>{t('RHR')}</th><th>{t('HRV')}</th>{anyRules && <th>{t('Rules')}</th>}
           </tr></thead>
           <tbody>{weeks.slice().reverse().map(w => <tr key={w.to}>
             <td>{short(w.from)}</td>
@@ -118,10 +137,13 @@ export default function Trends() {
             <td>{w.sleepH ?? '–'}</td>
             <td>{w.rhr ?? '–'}</td>
             <td>{w.hrv ?? '–'}</td>
+            {anyRules && <td className={w.rules && w.rules.all < 70 ? 'low' : ''}>{w.rules ? w.rules.all + '%' : '–'}</td>}
           </tr>)}</tbody>
         </table>
       </div>
       <p className="fork-note">{t('Red marks a week under your target. Calories count only fully logged days.')}</p>
     </div>
+
+    <button className="btn" onClick={() => nav('/progress-photos')}>{t('Compare progress photos')}</button>
   </div>
 }

@@ -98,12 +98,14 @@ export function todayPlan({ S, today, plannedIds = [], readiness = null, travelD
     // rather than claiming every day is needed; one good session still counts.
     if (needLifts > days) reasons.push('lifts-catchup')
     else if (tightLifts) reasons.push('lifts-tight')
-    if (travel) reasons.push('travel-lift')
+    // Travel mode: a routine picked for the road (S.brain.travelRoutine) stands in for the day's.
+    const road = travel && brain.travelRoutine && (S?.routines || []).some(r => r.id === brain.travelRoutine) ? brain.travelRoutine : null
+    if (travel) reasons.push(road ? 'travel-routine' : 'travel-lift')
     const lighter = level === 'amber'
     if (lighter) reasons.push('readiness-amber')
     const finisher = tight && needZ2 > 0
     if (finisher) reasons.push('z2-finisher')
-    return { ...base, kind: 'lift', routineIds: planned, finisher, minutes: finisher ? brain.z2Min : 0, lighter, reasons }
+    return { ...base, kind: 'lift', routineIds: road ? [road] : planned, finisher, minutes: finisher ? brain.z2Min : 0, lighter, reasons }
   }
   if (needZ2 || needSwim) return cardio(liftedYesterday && planned.length ? ['recover-day'] : [])
   return { ...base, kind: 'rest', reasons: ['week-covered'] }

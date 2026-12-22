@@ -51,3 +51,19 @@
 .fork-table td.low{color:var(--red)}
 .fork-table td.down{color:var(--green)}
 .fork-table td.up{color:var(--orange)}
+
+/* Phase, rules, summary, travel picks */
+.fork-toggle input[type=checkbox]{width:22px;height:22px}
+.fork-ask{margin-top:10px;padding:10px;border-radius:12px;background:var(--fill,rgba(127,127,127,.12))}
+.fork-ask p{margin:0 0 8px}
+.fork-rule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--sep,rgba(127,127,127,.2))}
+.fork-rule i{color:var(--label-2);font-style:normal;margin-inline-start:6px}
+.fork-rule.over i{color:var(--red)}
+.fork-rule input[type=checkbox]{width:22px;height:22px}
+.fork-steps{display:flex;gap:6px}
+.fork-steps button{width:34px;height:34px;border-radius:17px;border:0;background:var(--fill,rgba(127,127,127,.18));color:inherit;font-size:18px}
+.fork-summary-list,.fork-travel-picks ul{margin:8px 0 0;padding-inline-start:18px}
+.fork-summary-list li,.fork-travel-picks li{margin:3px 0}
+.fork-travel-picks{margin-top:10px}
+.fork-up{color:var(--green)}
+.fork-down{color:var(--red)}

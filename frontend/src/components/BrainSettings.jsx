@@ -10,6 +10,21 @@ import { blockedIds, withBlocked } from '../lib/blocked.js'
 import { exerciseOf } from '../lib/exercises.ts'
 import { exerciseNameFor } from '../lib/i18n.js'
 
+export const SMITH_LINE = 'Prefers Smith machine versions of barbell lifts (squats, presses, lunges, rows) when the gym has one.'
+
+/** S.coach.profile.likes with the Smith preference added or taken out. */
+export function likesWithSmith(likes, on) {
+  const rest = String(likes || '').split('\n').map(x => x.trim()).filter(x => x && x !== SMITH_LINE)
+  return (on ? [...rest, SMITH_LINE] : rest).join('\n').slice(0, 300)
+}
+
+function Toggle({ label, checked, onChange, hint }) {
+  return <label className="fork-field fork-toggle">
+    <span>{label}{hint && <i> {hint}</i>}</span>
+    <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+  </label>
+}
+
 const PHASE_LABEL = { cut: () => t('Cut'), maintain: () => t('Maintain'), bulk: () => t('Lean bulk') }
 
 function NumField({ label, value, onSave, min, max, step = 1, hint }) {
@@ -50,6 +65,11 @@ export default function BrainSettings({ S }) {
       </select>
     </label>
     <NumField label={t('Target weight')} value={b.targetW} min={1} max={1000} step={0.1} onSave={n => save({ targetW: n })} />
+    <NumField label={t('Stretch goal')} value={b.stretchW} min={1} max={1000} step={0.1} hint={t('(optional, keeps the cut going past the target)')} onSave={n => save({ stretchW: n })} />
+    <NumField label={t('Cut rate per week')} value={b.cutRate} min={0.1} max={2.5} step={0.1} onSave={n => save({ cutRate: n })} />
+    <NumField label={t('Maintenance weeks')} value={b.maintainWeeks} min={1} max={26} onSave={n => save({ maintainWeeks: n })} />
+    <NumField label={t('Lean bulk surplus, kcal a day')} value={b.bulkSurplus} min={50} max={1000} onSave={n => save({ bulkSurplus: n })} />
+    <p className="fork-note">{b.phaseSince ? t('In this phase since {0}.', b.phaseSince) : t('Calorie targets come from your measured maintenance on the Trends screen.')}</p>
     <NumField label={t('Protein floor, grams a day')} value={b.proteinFloor} min={20} max={400} onSave={n => save({ proteinFloor: n })} />
 
     <div className="fork-group">{t('Travel calendar')}</div>
@@ -59,6 +79,37 @@ export default function BrainSettings({ S }) {
         onChange={e => setIcs(e.target.value)} onBlur={() => save({ icsUrl: ics.trim() })} />
     </label>
     <p className="fork-note">{t('In Google Calendar: Settings, your calendar, Integrate calendar, Secret address in iCal format. Days with a flight, hotel or trip become travel days. Needs a signed-in server.')}</p>
+
+    <label className="fork-field">
+      <span>{t('Travel routine')}<i> {t('(replaces the day’s lift on travel days)')}</i></span>
+      <select value={b.travelRoutine || ''} onChange={e => save({ travelRoutine: e.target.value || null })}>
+        <option value="">{t('None, use the planned one')}</option>
+        {(S.routines || []).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+      </select>
+    </label>
+    <p className="fork-note">{t('No hotel routine yet? Ask the Coach for a 35-minute dumbbell and bodyweight routine for hotel gyms.')}</p>
+
+    <div className="fork-group">{t('Daily rules')}</div>
+    <Toggle label={t('Track my daily rules')} checked={b.rules.on} onChange={on => save({ rules: { ...b.rules, on } })} />
+    {b.rules.on && <>
+      <label className="fork-field">
+        <span>{t('Protein anchor by')}</span>
+        <input type="time" defaultValue={b.rules.anchorBy} onBlur={e => save({ rules: { ...b.rules, anchorBy: e.target.value } })} />
+      </label>
+      <NumField label={t('Anchor protein, grams')} value={b.rules.anchorG} min={5} max={120} onSave={n => save({ rules: { ...b.rules, anchorG: n } })} />
+      <NumField label={t('Processed proteins a day, at most')} value={b.rules.processedCap} min={0} max={9} onSave={n => save({ rules: { ...b.rules, processedCap: n } })} />
+      <NumField label={t('Desserts a day, at most')} value={b.rules.dessertCap} min={0} max={9} onSave={n => save({ rules: { ...b.rules, dessertCap: n } })} />
+      <p className="fork-note">{t('On the phone, a reminder 30 minutes before the anchor time on days it is not ticked yet.')}</p>
+    </>}
+    <Toggle label={t('Weekly summary')} hint={t('(Sunday card and notification)')} checked={b.weeklySummary} onChange={on => save({ weeklySummary: on })} />
+
+    <div className="fork-group">{t('Equipment preference')}</div>
+    <Toggle label={t('Prefer Smith machine')} checked={b.preferSmith}
+      onChange={on => useStore.getState().update(s => {
+        s.brain = withBrain(s, { preferSmith: on })
+        if (s.coach?.profile) s.coach.profile = { ...s.coach.profile, likes: likesWithSmith(s.coach.profile.likes, on) }
+      })} />
+    <p className="fork-note">{t('Tells the Coach to choose Smith versions of barbell lifts when it builds or reviews your plan.')}</p>
 
     <div className="fork-group">{t('Blocked exercises')}</div>
     {blocked.length ? blocked.map(id => <div className="fork-blocked" key={id}>

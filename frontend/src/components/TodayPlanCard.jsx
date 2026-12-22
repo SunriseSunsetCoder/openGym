@@ -36,6 +36,7 @@ const REASON = {
   'lifts-tight': () => t('The lifts left this week need every day that is left.'),
   'lifts-catchup': () => t('The weekly lift target is out of reach now, but one good session still counts.'),
   'travel-lift': () => t('Travel day: use the hotel gym, swaps are fine.'),
+  'travel-routine': () => t('Travel day: your travel routine instead of the usual one.'),
   'readiness-amber': () => t('Readiness is moderate: keep the weights about 10% lighter.'),
   'readiness-red': () => t('Readiness is low: skip hard lifting today.'),
   'z2-finisher': () => t('Add a Zone 2 finisher: the week is short on both.'),
@@ -48,7 +49,7 @@ const REASON = {
 
 const TRAVEL_KEY = 'fork_travel_days'
 
-function useTravelDays(signedIn, icsUrl) {
+export function useTravelDays(signedIn, icsUrl) {
   const [days, setDays] = useState(() => { try { return JSON.parse(sessionStorage.getItem(TRAVEL_KEY) || '[]') } catch { return [] } })
   useEffect(() => {
     if (!signedIn || !icsUrl) return

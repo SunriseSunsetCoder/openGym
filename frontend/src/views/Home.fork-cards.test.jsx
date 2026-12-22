@@ -60,4 +60,10 @@ describe('fork cards on Home', () => {
       expect(host.querySelector('.fork-trends-card')?.textContent || '').toContain('Maintenance shows after')
     } finally { localStorage.removeItem('gym_sister_nutrition_v1') }
   })
+  it('shows the rules card when the rules are on, and the phase card with a target', () => {
+    mountWith({ brain: { rules: { on: true }, phase: 'cut', targetW: 187, _ts: 1 } })
+    expect(errs.join('\n')).toBe('')
+    expect(host.querySelector('.fork-rules')?.textContent || '').toContain('Protein anchor')
+    expect(host.querySelector('.fork-phase')?.textContent || '').toContain('Cut')
+  })
 })

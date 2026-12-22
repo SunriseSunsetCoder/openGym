@@ -14,6 +14,10 @@ import { fmtAgo } from '../lib/format.ts'
 import { Button } from './ui.jsx'
 import CardHead from './CardHead.jsx'
 import { useNutritionLink } from './SisterApps.jsx'
+import { useTravelDays } from './TodayPlanCard.jsx'
+import { isTravelDay } from '../lib/today-plan.js'
+import { brainOf as brainOfFuel } from '../lib/brain.js'
+import { useStore as useStoreFuel } from '../store/useStore.js'
 import './fork.css'
 
 export default function FuelCard({ S }) {
@@ -25,7 +29,7 @@ export default function FuelCard({ S }) {
   const [kcal, setKcal] = useState('')
   const link = useNutritionLink()
   const today = todayISO()
-  if (link) return <LinkedFuel link={link} floor={b.proteinFloor} today={today} />
+  if (link) return <LinkedFuel S={S} link={link} floor={b.proteinFloor} today={today} />
   if (!b.proteinFloor && !meals.length) return null
   const log = dayLog(S, today)
   const tot = dayTotals(S, today)
@@ -67,7 +71,7 @@ export default function FuelCard({ S }) {
 }
 
 /** The card while this device reads openNutrition: its numbers, no meal buttons. */
-function LinkedFuel({ link, floor, today }) {
+function LinkedFuel({ S, link, floor, today }) {
   const { today: day, avg } = linkedProtein(link.days, today, 7)
   const target = floor || day?.target?.protein || 0
   const p = day?.protein != null ? Math.round(day.protein) : null
@@ -88,5 +92,24 @@ function LinkedFuel({ link, floor, today }) {
       <a className="fork-link" href={link.url} target="_blank" rel="noopener noreferrer">{t('Log food in openNutrition')}</a>
       {link.at > 0 && <span className="fork-note">{t('Updated {0}', fmtAgo(link.at))}</span>}
     </div>
+    <TravelPicks S={S} />
+  </div>
+}
+
+/** Travel days (fork): protein that works from hotels, airports and client dinners. */
+export const TRAVEL_PICKS = [
+  () => t('Ready-to-drink shake (Fairlife or similar): about 30 g, fits a carry-on'),
+  () => t('Airport: Greek yogurt cups, egg bites, jerky, a protein box'),
+  () => t('Client dinner: fish or steak with vegetables, sauce on the side'),
+  () => t('Hotel breakfast: eggs and Greek yogurt before the pastries'),
+]
+
+export function TravelPicks({ S }) {
+  const user = useStoreFuel(s => s.user)
+  const days = useTravelDays(!!user, brainOfFuel(S).icsUrl)
+  if (!isTravelDay(S, todayISO(), days)) return null
+  return <div className="fork-travel-picks">
+    <div className="fork-group">{t('Travel day protein')}</div>
+    <ul>{TRAVEL_PICKS.map((f, i) => <li key={i}>{f()}</li>)}</ul>
   </div>
 }
