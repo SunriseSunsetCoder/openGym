@@ -1,6 +1,9 @@
 # Fork: build the Android app from this fork, with the training-brain cards, on demand.
 # Actions → "Fork Android APK" → Run workflow. The APK lands under the run's Artifacts (kept 30 days).
-# Debug-signed: install it by sideloading; it updates over itself as long as it comes from this workflow.
+# Debug-signed with ONE fixed key, so each new APK installs over the last one and keeps your data.
+# The key lives in the repository secret FORK_DEBUG_KEYSTORE (base64 of a debug.keystore, password
+# "android", alias "androiddebugkey"). Without that secret the run stops: a runner's throwaway key
+# would make an APK that can only be installed fresh.
 name: Fork Android APK
 on:
   workflow_dispatch:
@@ -29,6 +32,17 @@ jobs:
       - name: Phone bundle + cap sync
         run: npm run build:mobile
         working-directory: frontend
+      - name: Fixed signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.FORK_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Add the FORK_DEBUG_KEYSTORE secret first (see the top of this file)."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey > /dev/null
       - name: Sideload APK (debug-signed)
         working-directory: frontend/android
         run: ./gradlew --no-daemon assembleSideloadDebug
