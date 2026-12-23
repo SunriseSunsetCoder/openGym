@@ -294,8 +294,9 @@ export function initHealthSync(getState, apply = null) {
 export const HR_WINDOW_MS = 24 * 3600e3
 // Between two reads of the same thing, at most this often while the app is in use, and this often
 // when it comes back to the foreground.
-const READ_EVERY_MS = 10 * 60e3
-const RESUME_EVERY_MS = 2 * 60e3
+// Fork: shorter, so a Wyze weigh-in that just landed in Health Connect shows up when you open the app.
+const READ_EVERY_MS = 5 * 60e3
+const RESUME_EVERY_MS = 20e3
 // The first read of weigh-ins goes this far back (what Health Connect gives without the history
 // permission); later ones from the newest seen, minus a margin for a scale that syncs late.
 export const WEIGHT_FIRST_MS = 30 * 24 * 3600e3
