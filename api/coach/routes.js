@@ -108,7 +108,8 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           kind: 'review',
           lang: body.lang,
           note: body.note ? String(body.note).slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING) : null,
-          vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null
+          vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null,
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null
         });
         json(res, 202, { job });
       } catch (e) { failEnqueue(res, e); }
@@ -138,6 +139,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
           note: text.slice(0, cfgStore.MAX_MESSAGE_LEN_CEILING),
           today: body.today && typeof body.today === 'object' && !Array.isArray(body.today) ? body.today : null,
           vitals: body.vitals && typeof body.vitals === 'object' && !Array.isArray(body.vitals) ? body.vitals : null,
+          nutrition: body.nutrition && typeof body.nutrition === 'object' && !Array.isArray(body.nutrition) ? body.nutrition : null,
           routines: Array.isArray(body.routines) ? body.routines.slice(0, 8) : null
         });
         json(res, 202, { job });

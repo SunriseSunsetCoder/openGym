@@ -16,6 +16,7 @@ import { exerciseNameFor } from '../lib/i18n.js'
 import { loadHealth, onHealthChange } from '../lib/health-sync.js'
 import { useNutritionLink } from '../components/SisterApps.jsx'
 import LineChart from '../components/LineChart.jsx'
+import CopyForClaude from '../components/CopyForClaude.jsx'
 import '../components/fork.css'
 
 const RANGES = [4, 12, 26]
@@ -144,6 +145,7 @@ export default function Trends() {
       <p className="fork-note">{t('Red marks a week under your target. Calories count only fully logged days.')}</p>
     </div>
 
+    <CopyForClaude S={S} days={days} vitals={vitals} end={today} />
     <button className="btn" onClick={() => nav('/progress-photos')}>{t('Compare progress photos')}</button>
   </div>
 }

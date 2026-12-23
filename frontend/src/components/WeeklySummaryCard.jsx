@@ -9,10 +9,13 @@ import { brainOf } from '../lib/brain.js'
 import { weeksOf, maintenanceOf } from '../lib/trends.js'
 import CardHead from './CardHead.jsx'
 import { useNutritionLink } from './SisterApps.jsx'
+import CopyForClaude from './CopyForClaude.jsx'
+import { useVitalsStore } from '../views/Trends.jsx'
 
 export default function WeeklySummaryCard({ S }) {
   const nav = useNavigate()
   const link = useNutritionLink()
+  const vitals = useVitalsStore()
   const b = brainOf(S)
   const day = new Date().getDay()
   if (!b.weeklySummary || (day !== 0 && day !== 1)) return null
@@ -35,5 +38,6 @@ export default function WeeklySummaryCard({ S }) {
     <CardHead icon="calendar" tint="var(--blue)" eyebrow={t('Your week')} title={t('Week ending {0}', new Date(end + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}
       open={{ onClick: () => nav('/trends') }} />
     <ul className="fork-summary-list">{rows.map(r => <li key={r}>{r}</li>)}</ul>
+    <CopyForClaude S={S} days={link?.days || null} vitals={vitals} end={end} />
   </div>
 }

@@ -196,7 +196,7 @@ describe('the Coach chat', () => {
     expect(container.querySelectorAll('[role="checkbox"]').length).toBe(2)
     await click([...container.querySelectorAll('[role="checkbox"]')][0])   // drop the week change
     await click(byText(/Apply 1 change/))
-    expect(mocks.S.routines.map(r => r.name)).toEqual(['Legs'])
+    expect(mocks.S.routines.map(r => r.name)).toEqual(['Coach · Legs'])
     expect(mocks.S.coach.chat.at(-1).kind).toBe('applied')
     expect(mocks.S.coach.log.at(-1).decisions.map(d => d.status)).toEqual(['accepted', 'rejected'])
   })

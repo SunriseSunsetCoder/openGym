@@ -252,6 +252,9 @@ export function enqueue(uid, opts) {
     // The phone's health summary (sleep, heart rate, steps), only sent when the person shares
     // health with the Coach. In memory like `today`; the payload builder bounds it (cleanVitals).
     vitals: (opts.kind === 'ask' || opts.kind === 'review') && opts.vitals && typeof opts.vitals === 'object' ? opts.vitals : null,
+    // Fork: the device's openNutrition summary (frontend lib/nutrition-for-coach.js), sent only
+    // when that device is linked. In memory like `vitals`; core/context.js cleanNutrition bounds it.
+    nutrition: (opts.kind === 'ask' || opts.kind === 'review') && opts.nutrition && typeof opts.nutrition === 'object' ? opts.nutrition : null,
     // Library routines the app found for a question (core/routine-library.js cleanHits bounds them).
     routines: opts.kind === 'ask' && Array.isArray(opts.routines) ? opts.routines.slice(0, 8) : null,
     // An adapt job's exercise and reason, and the session it belongs to (so the phone can tell a
@@ -382,6 +385,7 @@ async function execute(job) {
     today: job.today,
     focus: job.focus,
     vitals: job.vitals,
+    nutrition: job.nutrition,
     routines: job.routines,
     web: useWeb,
     // The app says which language it is in. A scheduled review has no app behind it: a profile

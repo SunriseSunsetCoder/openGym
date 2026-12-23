@@ -91,3 +91,30 @@ describe('settings', () => {
     expect(likesWithSmith(on, false)).toBe('Rowing')
   })
 })
+
+import { weekSummaryText } from './claude-summary.js'
+import { nutritionForCoach } from './nutrition-for-coach.js'
+
+describe('Copy for Claude and the Coach food summary', () => {
+  const iso = n => { const d = new Date('2026-12-27T12:00:00'); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+  const days = {}, bw = []
+  for (let i = 27; i >= 0; i--) { days[iso(i)] = { kcal: 2000, protein: 150 }; bw.push({ d: iso(i), w: 200 - 0.1 * (27 - i) }) }
+  const S = { unit: 'lb', bodyweight: bw, workouts: [], brain: { phase: 'cut', targetW: 187, proteinFloor: 155, lifts: [3, 4], z2: 4 },
+    coach: { log: [{ id: 'x', at: '2026-12-26T18:00:00Z', kind: 'review', summary: 'Swapped back squat for Smith squat' }] } }
+  it('writes one plain block with the week, maintenance, phase and Coach changes', () => {
+    const txt = weekSummaryText(S, days, null, '2026-12-27')
+    expect(txt).toContain('openGym weekly log, 2026-12-21 to 2026-12-27')
+    expect(txt).toContain('Measured maintenance: 2350 kcal/day')
+    expect(txt).toContain('Phase: cut, target 2050 kcal/day, goal 187 lb')
+    expect(txt).toContain('protein 150 g/day (floor 155)')
+    expect(txt).toContain('Coach this week: 12-26 Swapped back squat for Smith squat')
+  })
+  it('summarises food for the Coach only when the device is linked', () => {
+    const n = nutritionForCoach(S, '2026-12-27', { days })
+    expect(n.avg7).toEqual({ kcal: 2000, protein: 150, days: 7 })
+    expect(n.maintenance.kcal).toBe(2350)
+    expect(n.phase).toMatchObject({ phase: 'cut', targetKcal: 2050, goal: 187 })
+    expect(n.days).toHaveLength(28)
+    expect(nutritionForCoach(S, '2026-12-27', null)).toBeNull()
+  })
+})

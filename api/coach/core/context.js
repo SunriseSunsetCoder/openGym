@@ -236,6 +236,29 @@ export function cleanVitals(v) {
   return Object.keys(out).length ? out : null;
 }
 
+/**
+ * Fork: the openNutrition summary a linked device sends (frontend lib/nutrition-for-coach.js),
+ * bounded field by field: recent days' calories and protein, the 7-day averages, the measured
+ * maintenance, the recomp phase and its calorie target, the protein floor and rules kept.
+ */
+export function cleanNutrition(n) {
+  if (!isMap(n)) return null;
+  const num = (v, max) => { const x = fin(v); return x != null && x >= 0 && x <= max ? Math.round(x * 10) / 10 : null; };
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const out = {};
+  const days = list(n.days).filter(d => isMap(d) && typeof d.d === 'string' && ISO.test(d.d)).slice(-28)
+    .map(d => ({ d: d.d, ...(num(d.kcal, 15000) != null ? { kcal: Math.round(num(d.kcal, 15000)) } : {}), ...(num(d.protein, 1000) != null ? { protein: Math.round(num(d.protein, 1000)) } : {}), ...(d.partial === true ? { partial: true } : {}) }))
+    .filter(d => 'kcal' in d || 'protein' in d);
+  if (days.length) out.days = days;
+  if (isMap(n.avg7)) { const a = { kcal: num(n.avg7.kcal, 15000), protein: num(n.avg7.protein, 1000), days: num(n.avg7.days, 7) }; if (a.kcal != null || a.protein != null) out.avg7 = a; }
+  if (isMap(n.maintenance) && num(n.maintenance.kcal, 10000)) out.maintenance = { kcal: Math.round(num(n.maintenance.kcal, 10000)), confidence: ['high', 'medium', 'low'].includes(n.maintenance.confidence) ? n.maintenance.confidence : 'low', ratePerWeek: fin(n.maintenance.ratePerWeek) ?? null };
+  if (isMap(n.phase) && ['cut', 'maintain', 'bulk'].includes(n.phase.phase)) out.phase = { phase: n.phase.phase, ...(num(n.phase.targetKcal, 10000) ? { targetKcal: Math.round(num(n.phase.targetKcal, 10000)) } : {}), ...(fin(n.phase.goal) > 0 ? { goal: fin(n.phase.goal) } : {}), ...(fin(n.phase.stretch) > 0 ? { stretch: fin(n.phase.stretch) } : {}), ...(fin(n.phase.rate) != null ? { rate: fin(n.phase.rate) } : {}) };
+  if (num(n.proteinFloor, 1000)) out.proteinFloor = Math.round(num(n.proteinFloor, 1000));
+  if (isMap(n.rules) && num(n.rules.all, 100) != null) out.rules = { keptPct: Math.round(num(n.rules.all, 100)), days: Math.round(num(n.rules.days, 31) || 0) };
+  if (n.unit === 'kg' || n.unit === 'lb') out.unit = n.unit;
+  return Object.keys(out).filter(k => k !== 'unit').length ? out : null;
+}
+
 /** The routine loop when the plan runs as a rotation (lib/rotation.js): its order and what is next. */
 export function rotationOf(S) {
   const r = S?.rotation;
