@@ -13,8 +13,15 @@ docker compose build
 docker compose up -d
 if [ -d /volume1/docker/opennutrition ]; then
   cd /volume1/docker/opennutrition
-  docker compose pull app db
-  docker compose up -d --no-build
+  # the openNutrition fork (FatSecret search): its own code and images when it is set up
+  if [ -f docker-compose.fork.yml ]; then
+    docker run --rm -v /volume1/docker/opennutrition:/git -w /git alpine/git pull --ff-only
+    docker compose -f docker-compose.yml -f docker-compose.fork.yml pull app db
+    docker compose -f docker-compose.yml -f docker-compose.fork.yml up -d --no-build
+  else
+    docker compose pull app db
+    docker compose up -d --no-build
+  fi
 fi
 docker image prune -f
 echo "done"
